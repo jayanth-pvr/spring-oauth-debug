@@ -42,54 +42,63 @@ public class AuthorizationServerConfig {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+//    @Bean
+//    @Order(Ordered.HIGHEST_PRECEDENCE)
+//    public SecurityFilterChain authSecurityFilterChain(HttpSecurity http) throws Exception {
+//
+//        OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http);
+//
+//        http
+//                .securityMatcher("/oauth2/**", "/.well-known/**")
+//                .exceptionHandling(ex -> ex
+//                        .authenticationEntryPoint(
+//                                new LoginUrlAuthenticationEntryPoint("/login")   // ✅ THIS FIX
+//                        )
+//                )
+//                .getConfigurer(OAuth2AuthorizationServerConfigurer.class)
+//                .oidc(Customizer.withDefaults());
+//
+//        return http.build();
+//    }
+
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
-    public SecurityFilterChain authSecurityFilterChain(HttpSecurity http) throws Exception {
-
+    public SecurityFilterChain authServerSecurityFilterChain(HttpSecurity http) throws Exception {
         OAuth2AuthorizationServerConfiguration.applyDefaultSecurity(http);
 
-        http
-                .securityMatcher("/oauth2/**", "/.well-known/**")
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(
-                                new LoginUrlAuthenticationEntryPoint("/login")   // ✅ THIS FIX
-                        )
-                )
-                .getConfigurer(OAuth2AuthorizationServerConfigurer.class)
-                .oidc(Customizer.withDefaults());
-
-        return http.build();
+        return http.formLogin(Customizer.withDefaults()).build();
     }
 
-    @Bean
-    @Order(2)
-    public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated()
-                )
-                .formLogin(Customizer.withDefaults());
+//    @Bean
+//    @Order(2)
+//    public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
+//        http
+//                .authorizeHttpRequests(auth -> auth
+//                        .anyRequest().authenticated()
+//                )
+//                .formLogin(Customizer.withDefaults());
+//
+//        return http.build();
+//    }
 
-        return http.build();
-    }
+
 
     @Bean
-    public RegisteredClientRepository registeredClientRepository(){
+    public RegisteredClientRepository registeredClientRepository() {
         RegisteredClient registeredClient = RegisteredClient.withId(UUID.randomUUID().toString())
                 .clientId("api-client")
                 .clientSecret(passwordEncoder.encode("secret"))
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .authorizationGrantType(AuthorizationGrantType.PASSWORD)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
-                .redirectUri("http://localhost:8080/login/oauth2/code/api-client-oidc")
-                .redirectUri("http://localhost:8080/authorized")
+                .redirectUri("http://127.0.0.1:8080/login/oauth2/code/api-client-oidc")
+                .redirectUri("http://127.0.0.1:8080/authorized")
                 .scope(OidcScopes.OPENID)
                 .scope("api.read")
-                .clientSettings(ClientSettings.builder()
-                        .requireAuthorizationConsent(false)
-                        .requireProofKey(false)
-                        .build())
+                .clientSettings(ClientSettings.builder().requireAuthorizationConsent(true).build())
                 .build();
+
 
         return new InMemoryRegisteredClientRepository(registeredClient);
     }
@@ -130,13 +139,15 @@ public class AuthorizationServerConfig {
                 .build();
     }
 
-    @Bean
-    public UserDetailsService userDetailsService() {
-        UserDetails user = User.withUsername("user")
-                .password("{noop}password")
-                .roles("USER")
-                .build();
+//    @Bean
+//    public UserDetailsService userDetailsService() {
+//        UserDetails user = User.withUsername("user")
+//                .password("{noop}password")
+//                .roles("USER")
+//                .build();
+//
+//        return new InMemoryUserDetailsManager(user);
+//    }
 
-        return new InMemoryUserDetailsManager(user);
-    }
+
 }
